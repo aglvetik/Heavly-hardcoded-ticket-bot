@@ -49,6 +49,8 @@ SERVER_ID = "1068572760495902771"
 RULES_CHANNEL_ID = "1289313658383372349"
 PANEL_CHANNEL_ID = "1289313658383372349"
 TICKET_CATEGORY_ID = "1125936667484749835"
+# Separate category used only for HR/admin-application tickets.
+HR_TICKET_CATEGORY_ID = "1120273719034658917"
 REPORT_QUESTION_TRANSCRIPT_CHANNEL_ID = "1126175383545446440"
 EVENT_TRANSCRIPT_CHANNEL_ID = "1142175100360200252"
 HR_TRANSCRIPT_CHANNEL_ID = "1187087317794566216"
@@ -133,6 +135,11 @@ def get_work_role_ids(ticket_type: str) -> list[str]:
 
 def get_all_effective_access_role_ids(ticket_type: str) -> list[str]:
     return _dedupe_role_ids([*GLOBAL_ALL_TICKETS_ROLE_IDS, *get_work_role_ids(ticket_type)])
+
+
+def get_category_id_for_ticket_type(ticket_type: str) -> str:
+    """Return the target ticket category for the given hardcoded ticket type."""
+    return HR_TICKET_CATEGORY_ID if ticket_type == "hr" else TICKET_CATEGORY_ID
 
 # All roles that may appear in ticket permission overwrites and must be cleaned up on regroup/reconcile.
 STAFF_ROLE_IDS = set(GLOBAL_ALL_TICKETS_ROLE_IDS)

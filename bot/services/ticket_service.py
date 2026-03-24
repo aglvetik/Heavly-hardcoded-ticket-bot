@@ -37,7 +37,6 @@ from bot.core.rise_constants import (
     SUMMARY_FIELD_CREATOR,
     SUMMARY_FIELD_PARTICIPANTS,
     SUMMARY_FIELD_TICKET_NAME,
-    TICKET_CATEGORY_ID,
     TICKET_CHANNEL_ONLY_TEXT,
     TICKET_CHANNEL_NOT_FOUND_TEXT,
     TICKET_ALREADY_IN_CATEGORY_TEXT,
@@ -52,10 +51,14 @@ from bot.core.rise_constants import (
     TRANSCRIPT_STATUS_SAVING,
     TRANSCRIPT_STATUS_UPDATED,
     get_all_effective_access_role_ids,
+    get_category_id_for_ticket_type,
     get_ping_role_ids,
     TicketSpec,
 )
 from bot.db.models import CounterModel, GuildModel, TicketModel
+
+
+_UNSET = object()
 
 
 @dataclass(slots=True)
@@ -193,7 +196,8 @@ class TicketService:
 
         overwrites = self._build_ticket_overwrites(guild, creator_member, spec, state="open")
 
-        category = guild.get_channel(int(TICKET_CATEGORY_ID))
+        category_id = get_category_id_for_ticket_type(ticket_type)
+        category = guild.get_channel(int(category_id))
         channel = await guild.create_text_channel(
             name=self._format_channel_name(spec, number),
             category=category if isinstance(category, discord.CategoryChannel) else None,
@@ -491,6 +495,7 @@ class TicketService:
         spec = TICKET_SPECS[target_type]
         number = await self._next_counter(target_type)
         creator = await self._resolve_creator_member(guild, ticket.creator_id)
+        category = guild.get_channel(int(get_category_id_for_ticket_type(target_type)))
         overwrites = self._build_ticket_overwrites(
             guild,
             creator,
@@ -502,6 +507,7 @@ class TicketService:
             channel,
             name=self._runtime_channel_name(spec, number, state=ticket.state),
             topic=f"rise-ticket:{target_type}:{number}",
+            category=category if isinstance(category, discord.CategoryChannel) else None,
             overwrites=overwrites,
             reason=AUDIT_REASON_CHANGE_GROUP,
         )
@@ -1180,6 +1186,7 @@ class TicketService:
         *,
         name: str | None = None,
         topic: str | None = None,
+        category: discord.CategoryChannel | None | object = _UNSET,
         overwrites: dict[discord.abc.Snowflake, discord.PermissionOverwrite] | None = None,
         reason: str,
     ) -> bool:
@@ -1188,6 +1195,8 @@ class TicketService:
             updates["name"] = name
         if topic is not None and getattr(channel, "topic", None) != topic:
             updates["topic"] = topic
+        if category is not _UNSET and getattr(channel, "category", None) != category:
+            updates["category"] = category
         if overwrites is not None and getattr(channel, "overwrites", None) != overwrites:
             updates["overwrites"] = overwrites
         if not updates:
