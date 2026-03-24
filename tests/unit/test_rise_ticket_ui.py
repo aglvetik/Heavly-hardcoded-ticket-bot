@@ -190,7 +190,7 @@ def test_transcript_routing_and_role_rules_match_hardcoded_rules():
     assert TICKET_TYPE_ROLE_RULES["question"]["ping_role_ids"] == [MOD_ROLE_ID, ADMIN_ROLE_ID]
     assert TICKET_TYPE_ROLE_RULES["vip"]["ping_role_ids"] == [VIP_ROLE_ID]
     assert TICKET_TYPE_ROLE_RULES["hr"]["ping_role_ids"] == [HR_ROLE_ID]
-    assert TICKET_TYPE_ROLE_RULES["admin_complaint"]["ping_role_ids"] == [APPEAL_ROLE_ID, ADMIN_ROLE_ID]
+    assert TICKET_TYPE_ROLE_RULES["admin_complaint"]["ping_role_ids"] == [ADMIN_ROLE_ID, APPEAL_ROLE_ID]
     assert TICKET_TYPE_ROLE_RULES["event"]["ping_role_ids"] == [EVENT_ROLE_ID]
 
     assert get_work_role_ids("report") == [
@@ -349,4 +349,4 @@ def test_transcript_html_uses_discord_like_chat_layout():
     assert "class='chat-title'" in html
     assert "class='code'" in html
     assert "report-тикет-5000" in html
-    assert "<!-- Developed by impresent (aglvet) and Yangrok -->" in html
+    assert "<!-- Developed by impresent (aglvet) =) -->" in html

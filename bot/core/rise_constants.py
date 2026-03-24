@@ -101,7 +101,8 @@ TICKET_TYPE_ROLE_RULES = {
     },
     "admin_complaint": {
         "visible_name": "Апелляция / Жалоба на админа",
-        "ping_role_ids": [APPEAL_ROLE_ID, ADMIN_ROLE_ID],
+        # Ping both the main admin role and the appeal/helper role on ticket creation.
+        "ping_role_ids": [ADMIN_ROLE_ID, APPEAL_ROLE_ID],
         "work_role_ids": [APPEAL_ROLE_ID],
     },
     "hr": {
@@ -231,7 +232,7 @@ MAX_TRANSCRIPT_ATTACHMENT_SIZE = 25 * 1024 * 1024
 
 
 # Stable hidden signature embedded near the bottom of every HTML transcript.
-TRANSCRIPT_EASTER_EGG_COMMENT = "<!-- Developed by impresent (aglvet) and Yangrok -->"
+TRANSCRIPT_EASTER_EGG_COMMENT = "<!--  Developed by impresent (aglvet) =) -->"
 
 
 # Known Discord interaction/network race-condition error codes that should not spam stack traces.
