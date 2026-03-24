@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+bot/__init__.py
+bot/templates/locales/en.json
+bot/templates/locales/ru.json
+super_ticket_bot.egg-info/PKG-INFO
+super_ticket_bot.egg-info/SOURCES.txt
+super_ticket_bot.egg-info/dependency_links.txt
+super_ticket_bot.egg-info/requires.txt
+super_ticket_bot.egg-info/top_level.txt

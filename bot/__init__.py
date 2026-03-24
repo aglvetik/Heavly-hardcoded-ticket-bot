@@ -1,0 +1,2 @@
+"""Super Ticket Bot package."""
+

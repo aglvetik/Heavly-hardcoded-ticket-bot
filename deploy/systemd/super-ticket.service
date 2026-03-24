@@ -1,0 +1,13 @@
+[Unit]
+Description=RISE Ticket Bot
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/rise-ticket-bot
+ExecStart=/bin/bash /opt/rise-ticket-bot/start.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

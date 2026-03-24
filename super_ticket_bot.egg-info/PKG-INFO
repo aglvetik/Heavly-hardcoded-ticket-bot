@@ -1,0 +1,135 @@
+Metadata-Version: 2.4
+Name: super-ticket-bot
+Version: 0.1.0
+Summary: Production-grade modular Discord ticket bot for discord.py 2.x
+Author: Codex
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: alembic<2.0.0,>=1.14.1
+Requires-Dist: aiosqlite<1.0.0,>=0.20.0
+Requires-Dist: discord.py<3.0.0,>=2.4.0
+Requires-Dist: greenlet<4.0.0,>=3.1.1
+Requires-Dist: pydantic<3.0.0,>=2.10.4
+Requires-Dist: pydantic-settings<3.0.0,>=2.7.1
+Requires-Dist: sqlalchemy<3.0.0,>=2.0.36
+Requires-Dist: structlog<25.0.0,>=24.4.0
+Provides-Extra: dev
+Requires-Dist: pytest<9.0.0,>=8.3.4; extra == "dev"
+Requires-Dist: pytest-asyncio<1.0.0,>=0.25.0; extra == "dev"
+Requires-Dist: pytest-cov<7.0.0,>=6.0.0; extra == "dev"
+
+# Super Ticket Bot
+
+`super-ticket-bot` is a production-oriented Discord ticket bot for `discord.py 2.x`.
+It is designed as a reusable multi-guild product with:
+
+- database-backed configuration and audit history
+- versioned draft/publish/rollback configuration flow
+- centralized ticket state machine and permission policies
+- idempotent ticket actions and restart-safe recovery
+- pluggable workflows and transcript exporters
+
+See [docs/architecture.md](/D:/SUPER-TICKET/docs/architecture.md) and
+[docs/implementation_plan.md](/D:/SUPER-TICKET/docs/implementation_plan.md) for the
+design and implementation map.
+
+## Setup
+
+1. Create a virtual environment with Python 3.11+.
+2. Install the project:
+
+```bash
+pip install -e .[dev]
+```
+
+3. Copy `.env.example` to `.env` and fill in:
+
+- `TICKET_BOT_BOT_TOKEN`
+- `TICKET_BOT_APPLICATION_ID`
+- `TICKET_BOT_CUSTOM_ID_SECRET`
+
+4. Review the database URL. SQLite is the default:
+
+```env
+TICKET_BOT_DATABASE_URL=sqlite+aiosqlite:///./data/super_ticket.db
+```
+
+## Migrations
+
+Run migrations before starting the bot:
+
+```bash
+alembic upgrade head
+```
+
+Back up the database before applying production migrations.
+
+## Local Run
+
+Start the bot with:
+
+```bash
+python -m bot.discord_app.bootstrap
+```
+
+Optional:
+
+- Set `TICKET_BOT_COMMAND_SYNC_GUILD_ID` for faster guild-scoped slash command sync in development.
+- Enable `TICKET_BOT_DEBUG_MODE=true` when you want more verbose operational behavior.
+
+## Docker
+
+Build and run:
+
+```bash
+docker compose up --build
+```
+
+The compose file mounts `./data` into the container for SQLite and transcript persistence.
+
+## systemd
+
+An example unit file is available at
+[deploy/systemd/super-ticket.service](/D:/SUPER-TICKET/deploy/systemd/super-ticket.service).
+
+Typical deployment steps:
+
+1. Create a virtual environment in `/opt/super-ticket/.venv`
+2. Install the project
+3. Place `.env` in `/opt/super-ticket/.env`
+4. Run `alembic upgrade head`
+5. Enable and start the service
+
+## Testing
+
+Run the targeted suite with:
+
+```bash
+pytest -q
+```
+
+The current suite covers:
+
+- ticket state machine
+- counters
+- idempotency
+- permission policies
+- templates
+- config validation
+- workflows
+- recovery behavior
+
+## Current Limitations
+
+- The admin UX is command-driven first; it has persistent runtime views, but not a full multi-step visual config wizard yet.
+- Locking is process-local today. The abstraction is intentionally ready for Redis or database-backed distributed locks.
+- SQLite is the default operational store; PostgreSQL readiness is architectural and schema-oriented, but no dedicated Postgres-specific optimization has been added yet.
+- Metrics hooks are present as abstractions, but no Prometheus or OpenTelemetry exporter is bundled in this version.
+
+## Scaling Path
+
+- PostgreSQL: switch the database URL, keep Alembic, then add advisory-lock or Redis-backed lock implementations.
+- Dashboard: expose config/versioning and diagnostics through a web admin surface backed by the same services.
+- Sharding: keep Discord presentation stateless and move lock/idempotency state to shared infrastructure.
+- SaaS multi-tenant operations: add account/project concepts above guilds, secret rotation, rate-limit governance, and external object storage for transcripts.

@@ -1,0 +1,21 @@
+# Python cache and bytecode
+__pycache__/
+*.pyc
+
+# Local environment files
+.env
+.venv/
+venv/
+
+# Local SQLite database files
+tickets.db
+tickets.db.backup-*
+
+# Test and tooling caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
