@@ -18,6 +18,7 @@ from bot.core.rise_constants import (
     REPORT_QUESTION_ACCESS_ROLE_ID_1,
     REPORT_QUESTION_ACCESS_ROLE_ID_2,
     REPORT_QUESTION_TRANSCRIPT_CHANNEL_ID,
+    TICKET_COUNTER_START,
     TICKET_CATEGORY_ID,
     TICKET_SPECS,
     VIP_TRANSCRIPT_CHANNEL_ID,
@@ -168,7 +169,12 @@ async def test_ticket_can_be_converted_multiple_times(db_url: str, monkeypatch: 
         FakePrincipal(int(REPORT_QUESTION_ACCESS_ROLE_ID_1)): SimpleNamespace(view_channel=True),
         FakePrincipal(int(REPORT_QUESTION_ACCESS_ROLE_ID_2)): SimpleNamespace(view_channel=True),
     }
-    channel = FakeChannel(555, "report-тикет-5000", "rise-ticket:report:5000", initial_overwrites)
+    channel = FakeChannel(
+        555,
+        f"report-тикет-{TICKET_COUNTER_START['report']}",
+        f"rise-ticket:report:{TICKET_COUNTER_START['report']}",
+        initial_overwrites,
+    )
     guild = FakeGuild(channel, creator)
     channel.category = main_category
     guild.add_channel(main_category)
@@ -190,7 +196,7 @@ async def test_ticket_can_be_converted_multiple_times(db_url: str, monkeypatch: 
                 TicketModel(
                     id="ticket-1",
                     guild_id="10",
-                    number=5000,
+                    number=TICKET_COUNTER_START["report"],
                     type="report",
                     creator_id="42",
                     channel_id="555",
@@ -204,9 +210,9 @@ async def test_ticket_can_be_converted_multiple_times(db_url: str, monkeypatch: 
         updated = await service.change_ticket_group(row.id, "admin_complaint")
 
         assert updated.type == "admin_complaint"
-        assert updated.number == 700
-        assert channel.name == "админ-жалоба-700"
-        assert channel.topic == "rise-ticket:admin_complaint:700"
+        assert updated.number == TICKET_COUNTER_START["admin_complaint"]
+        assert channel.name == f"админ-жалоба-{TICKET_COUNTER_START['admin_complaint']}"
+        assert channel.topic == f"rise-ticket:admin_complaint:{TICKET_COUNTER_START['admin_complaint']}"
         assert guild.get_role(int(MOD_ROLE_ID)) not in channel.overwrites
         assert guild.get_role(int(REPORT_QUESTION_ACCESS_ROLE_ID_1)) not in channel.overwrites
         assert guild.get_role(int(REPORT_QUESTION_ACCESS_ROLE_ID_2)) not in channel.overwrites
@@ -217,9 +223,9 @@ async def test_ticket_can_be_converted_multiple_times(db_url: str, monkeypatch: 
 
         updated = await service.change_ticket_group(updated.id, "vip")
         assert updated.type == "vip"
-        assert updated.number == 1250
-        assert channel.name == "vip-ticket-1250"
-        assert channel.topic == "rise-ticket:vip:1250"
+        assert updated.number == TICKET_COUNTER_START["vip"]
+        assert channel.name == f"vip-ticket-{TICKET_COUNTER_START['vip']}"
+        assert channel.topic == f"rise-ticket:vip:{TICKET_COUNTER_START['vip']}"
         assert guild.get_role(int(APPEAL_ROLE_ID)) not in channel.overwrites
         assert guild.get_role(int(ADMIN_ROLE_ID)) in channel.overwrites
         assert guild.get_role(int(VIP_ROLE_ID)) in channel.overwrites
@@ -228,9 +234,9 @@ async def test_ticket_can_be_converted_multiple_times(db_url: str, monkeypatch: 
 
         updated = await service.change_ticket_group(updated.id, "question")
         assert updated.type == "question"
-        assert updated.number == 1950
-        assert channel.name == "тикет-1950"
-        assert channel.topic == "rise-ticket:question:1950"
+        assert updated.number == TICKET_COUNTER_START["question"]
+        assert channel.name == f"тикет-{TICKET_COUNTER_START['question']}"
+        assert channel.topic == f"rise-ticket:question:{TICKET_COUNTER_START['question']}"
         assert guild.get_role(int(VIP_ROLE_ID)) not in channel.overwrites
         assert guild.get_role(int(ADMIN_ROLE_ID)) in channel.overwrites
         assert guild.get_role(int(MOD_ROLE_ID)) in channel.overwrites
@@ -259,7 +265,13 @@ async def test_changegroup_moves_hr_tickets_to_hr_category_and_back(db_url: str,
         FakePrincipal(int(REPORT_QUESTION_ACCESS_ROLE_ID_1)): SimpleNamespace(view_channel=True),
         FakePrincipal(int(REPORT_QUESTION_ACCESS_ROLE_ID_2)): SimpleNamespace(view_channel=True),
     }
-    channel = FakeChannel(555, "report-ticket-5000", "rise-ticket:report:5000", initial_overwrites, category=main_category)
+    channel = FakeChannel(
+        555,
+        f"report-ticket-{TICKET_COUNTER_START['report']}",
+        f"rise-ticket:report:{TICKET_COUNTER_START['report']}",
+        initial_overwrites,
+        category=main_category,
+    )
     guild = FakeGuild(channel, creator)
     guild.add_channel(main_category)
     guild.add_channel(hr_category)
@@ -281,7 +293,7 @@ async def test_changegroup_moves_hr_tickets_to_hr_category_and_back(db_url: str,
                 TicketModel(
                     id="ticket-1",
                     guild_id="10",
-                    number=5000,
+                    number=TICKET_COUNTER_START["report"],
                     type="report",
                     creator_id="42",
                     channel_id="555",

@@ -385,6 +385,20 @@ EVENT_EMBED_TEXT = (
 )
 
 
+# Starting values for ticket numbering.
+# These values are used only when a counter is created for the first time in the database.
+# If you migrate this bot to an already-live server, update these numbers manually before launch
+# so new tickets continue from the correct current numbering.
+TICKET_COUNTER_START: dict[str, int] = {
+    "report": 5000,
+    "question": 1950,
+    "admin_complaint": 700,
+    "vip": 1250,
+    "hr": 650,
+    "event": 40,
+}
+
+
 TICKET_SPECS: dict[str, TicketSpec] = {
     "report": TicketSpec(
         key="report",
@@ -392,7 +406,7 @@ TICKET_SPECS: dict[str, TicketSpec] = {
         button_emoji="⛔",
         button_style=discord.ButtonStyle.danger,
         row=0,
-        counter_start=5000,
+        counter_start=TICKET_COUNTER_START["report"],
         channel_prefix="report-тикет-",
         channel_number_width=0,
         embed_title="Жалобы",
@@ -419,7 +433,7 @@ TICKET_SPECS: dict[str, TicketSpec] = {
         button_emoji="⭐",
         button_style=discord.ButtonStyle.success,
         row=0,
-        counter_start=1250,
+        counter_start=TICKET_COUNTER_START["vip"],
         channel_prefix="vip-ticket-",
         channel_number_width=0,
         embed_title="VIP-Статус",
@@ -445,7 +459,7 @@ TICKET_SPECS: dict[str, TicketSpec] = {
         button_emoji="❓",
         button_style=discord.ButtonStyle.secondary,
         row=1,
-        counter_start=1950,
+        counter_start=TICKET_COUNTER_START["question"],
         channel_prefix="тикет-",
         channel_number_width=0,
         embed_title="Прочие вопросы",
@@ -470,7 +484,7 @@ TICKET_SPECS: dict[str, TicketSpec] = {
         button_emoji="📄",
         button_style=discord.ButtonStyle.danger,
         row=1,
-        counter_start=700,
+        counter_start=TICKET_COUNTER_START["admin_complaint"],
         channel_prefix="админ-жалоба-",
         channel_number_width=0,
         embed_title=None,
@@ -495,7 +509,7 @@ TICKET_SPECS: dict[str, TicketSpec] = {
         button_emoji="🎥",
         button_style=discord.ButtonStyle.primary,
         row=2,
-        counter_start=40,
+        counter_start=TICKET_COUNTER_START["event"],
         channel_prefix="заявка-",
         channel_number_width=4,
         embed_title=None,
@@ -522,7 +536,7 @@ TICKET_SPECS: dict[str, TicketSpec] = {
         button_emoji="💼",
         button_style=discord.ButtonStyle.primary,
         row=2,
-        counter_start=650,
+        counter_start=TICKET_COUNTER_START["hr"],
         channel_prefix="hr-тикет-",
         channel_number_width=0,
         embed_title="Заявка в админы",

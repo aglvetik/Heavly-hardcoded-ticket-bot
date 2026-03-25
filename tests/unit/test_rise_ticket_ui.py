@@ -20,6 +20,7 @@ from bot.core.rise_constants import (
     REPORT_QUESTION_ACCESS_ROLE_ID_1,
     REPORT_QUESTION_ACCESS_ROLE_ID_2,
     REPORT_QUESTION_TRANSCRIPT_CHANNEL_ID,
+    TICKET_COUNTER_START,
     TICKET_TYPE_ROLE_RULES,
     TICKET_SPECS,
     VIP_TRANSCRIPT_CHANNEL_ID,
@@ -138,12 +139,12 @@ def test_ticket_embeds_and_answers_match_requested_structure():
 def test_channel_name_formatting_for_all_types():
     service = _service()
 
-    assert service._format_channel_name(TICKET_SPECS["report"], 5000) == "report-тикет-5000"
-    assert service._format_channel_name(TICKET_SPECS["question"], 1950) == "тикет-1950"
-    assert service._format_channel_name(TICKET_SPECS["hr"], 650) == "hr-тикет-650"
-    assert service._format_channel_name(TICKET_SPECS["vip"], 1250) == "vip-ticket-1250"
-    assert service._format_channel_name(TICKET_SPECS["admin_complaint"], 700) == "админ-жалоба-700"
-    assert service._format_channel_name(TICKET_SPECS["event"], 40) == "заявка-0040"
+    assert service._format_channel_name(TICKET_SPECS["report"], TICKET_COUNTER_START["report"]) == "report-тикет-5000"
+    assert service._format_channel_name(TICKET_SPECS["question"], TICKET_COUNTER_START["question"]) == "тикет-1950"
+    assert service._format_channel_name(TICKET_SPECS["hr"], TICKET_COUNTER_START["hr"]) == "hr-тикет-650"
+    assert service._format_channel_name(TICKET_SPECS["vip"], TICKET_COUNTER_START["vip"]) == "vip-ticket-1250"
+    assert service._format_channel_name(TICKET_SPECS["admin_complaint"], TICKET_COUNTER_START["admin_complaint"]) == "админ-жалоба-700"
+    assert service._format_channel_name(TICKET_SPECS["event"], TICKET_COUNTER_START["event"]) == "заявка-0040"
 
 
 def test_close_ui_matches_requested_labels_and_styles():
@@ -178,6 +179,13 @@ def test_closed_state_embed_matches_requested_compact_copy():
 
 
 def test_transcript_routing_and_role_rules_match_hardcoded_rules():
+    assert TICKET_SPECS["report"].counter_start == TICKET_COUNTER_START["report"]
+    assert TICKET_SPECS["question"].counter_start == TICKET_COUNTER_START["question"]
+    assert TICKET_SPECS["vip"].counter_start == TICKET_COUNTER_START["vip"]
+    assert TICKET_SPECS["hr"].counter_start == TICKET_COUNTER_START["hr"]
+    assert TICKET_SPECS["admin_complaint"].counter_start == TICKET_COUNTER_START["admin_complaint"]
+    assert TICKET_SPECS["event"].counter_start == TICKET_COUNTER_START["event"]
+
     assert TICKET_SPECS["report"].transcript_channel_id == REPORT_QUESTION_TRANSCRIPT_CHANNEL_ID
     assert TICKET_SPECS["question"].transcript_channel_id == REPORT_QUESTION_TRANSCRIPT_CHANNEL_ID
     assert TICKET_SPECS["vip"].transcript_channel_id == VIP_TRANSCRIPT_CHANNEL_ID
@@ -349,4 +357,4 @@ def test_transcript_html_uses_discord_like_chat_layout():
     assert "class='chat-title'" in html
     assert "class='code'" in html
     assert "report-тикет-5000" in html
-    assert "<!-- Developed by impresent (aglvet) =) -->" in html
+    assert "<!--  Developed by impresent (aglvet) =) -->" in html
